@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { slugify } from '@/lib/slugify'
 
 export async function GET() {
   const supabase = await createClient()
@@ -18,13 +19,21 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json()
-  const { name, slug, city, address, phone, hours } = body
+  const { name, city, address, phone, hours } = body
+  const baseSlug = slugify(body.slug || '') || slugify(name || '')
 
-  if (!name || !slug || !city || !address || !phone || !hours) {
+  if (!name || !baseSlug || !city || !address || !phone || !hours) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
   }
 
   const service = createServiceClient()
+
+  // Two partners with the same name get kostas-garage, kostas-garage-2, ...
+  const { data: taken } = await service.from('partners').select('slug').like('slug', `${baseSlug}%`)
+  const takenSet = new Set((taken ?? []).map(p => p.slug as string))
+  let slug = baseSlug
+  for (let n = 2; takenSet.has(slug); n++) slug = `${baseSlug}-${n}`
+
   const { data, error } = await service
     .from('partners')
     .insert({ name, slug, city, address, phone, hours, published: true, position: 0 })

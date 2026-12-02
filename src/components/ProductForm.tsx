@@ -3,6 +3,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { refreshSite } from '@/lib/refresh-site'
+import { slugify } from '@/lib/slugify'
 import { uploadFile } from '@/lib/upload'
 import RichTextEditor from './RichTextEditor'
 import type { Product, Category, Make, Model } from '@/lib/types'
@@ -51,9 +52,6 @@ export default function ProductForm({ product, categories, makes, models = [], s
     const normalized = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '')
     setForm(f => ({ ...f, [k]: normalized }))
   }
-
-  const slugify = (text: string) =>
-    text.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '')
 
   const toggleCategory = (id: string) =>
     setCategoryIds(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id])

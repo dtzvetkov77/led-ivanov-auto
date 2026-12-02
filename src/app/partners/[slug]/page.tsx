@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { slugify } from '@/lib/slugify'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import { optImg } from '@/lib/img'
@@ -112,6 +113,11 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
   const { partner, images } = await getPartnerData(slug)
 
   if (!partner) {
+    // Old mixed-case / Cyrillic URLs keep working after the admin normalizes a slug.
+    let raw = slug
+    try { raw = decodeURIComponent(slug) } catch {}
+    const normalized = slugify(raw)
+    if (normalized && normalized !== slug) permanentRedirect(`/partners/${normalized}`)
     notFound()
   }
 

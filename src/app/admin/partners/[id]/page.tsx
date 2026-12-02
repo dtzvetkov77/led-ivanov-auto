@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { refreshSite } from '@/lib/refresh-site'
+import { slugify } from '@/lib/slugify'
 
 type Partner = {
   id: string
@@ -71,11 +72,12 @@ export default function AdminPartnerDetailPage() {
     if (!partner) return
     setSaving(true)
     setSaveMsg(null)
+    const slug = slugify(partner.slug) || slugify(partner.name)
     const { error } = await supabase
       .from('partners')
       .update({
         name: partner.name,
-        slug: partner.slug,
+        slug,
         city: partner.city,
         address: partner.address,
         phone: partner.phone,
@@ -87,7 +89,10 @@ export default function AdminPartnerDetailPage() {
         published: partner.published,
       })
       .eq('id', id)
-    if (!error) await refreshSite()
+    if (!error) {
+      setPartner(prev => prev ? { ...prev, slug } : prev)
+      await refreshSite()
+    }
     setSaving(false)
     setSaveMsg(error ? `Грешка: ${error.message}` : 'Запазено успешно')
     setTimeout(() => setSaveMsg(null), 3000)
@@ -201,13 +206,31 @@ export default function AdminPartnerDetailPage() {
       <div className="bg-surface border border-border rounded-2xl p-6 mb-8">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted mb-5">Информация</h2>
         <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {field('Име', 'name')}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-muted uppercase tracking-wide">Име</label>
+            <input
+              type="text"
+              value={partner.name ?? ''}
+              onChange={e => {
+                const name = e.target.value
+                // Keep the slug in step with the name while it is still the auto-generated one,
+                // so hand-edited slugs (and their existing URLs) are never overwritten.
+                setPartner(prev => prev ? {
+                  ...prev,
+                  name,
+                  slug: !prev.slug || prev.slug === slugify(prev.name) ? slugify(name) : prev.slug,
+                } : prev)
+              }}
+              className="bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-muted focus:outline-none focus:border-accent transition-colors"
+            />
+          </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs text-muted uppercase tracking-wide">Slug</label>
             <input
               type="text"
               value={partner.slug}
-              onChange={e => setPartner(prev => prev ? { ...prev, slug: e.target.value } : prev)}
+              onChange={e => setPartner(prev => prev ? { ...prev, slug: e.target.value.toLowerCase() } : prev)}
+              onBlur={e => setPartner(prev => prev ? { ...prev, slug: slugify(e.target.value) || slugify(prev.name) } : prev)}
               className="bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-accent transition-colors"
             />
           </div>

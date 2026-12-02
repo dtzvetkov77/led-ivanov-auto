@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { refreshSite } from '@/lib/refresh-site'
+import { slugify } from '@/lib/slugify'
 import { uploadFile } from '@/lib/upload'
 import type { Category } from '@/lib/types'
 
@@ -33,9 +34,6 @@ export default function CategoryForm({ category }: Props) {
   }, [])
 
   const parentOptions = allCategories.filter(c => c.id !== category?.id && !c.parent_id)
-
-  const slugify = (text: string) =>
-    text.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '')
 
   const buildSlug = (name: string, parentId: string) => {
     const base = slugify(name)

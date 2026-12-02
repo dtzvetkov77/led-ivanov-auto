@@ -1,15 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidateSite } from '@/lib/revalidate'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9Ѐ-ӿ-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-}
+import { slugify } from '@/lib/slugify'
 
 export async function GET() {
   const supabase = await createClient()

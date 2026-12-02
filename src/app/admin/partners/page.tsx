@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { refreshSite } from '@/lib/refresh-site'
+import { slugify } from '@/lib/slugify'
 
 type Partner = {
   id: string
@@ -13,15 +14,6 @@ type Partner = {
   hours: string
   published: boolean
   position: number
-}
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w\-а-яёА-ЯЁ]/g, '')
-    .replace(/--+/g, '-')
-    .replace(/^-+|-+$/g, '')
 }
 
 const EMPTY_FORM = { name: '', city: '', address: '', phone: '', hours: 'Всеки ден', slug: '' }
@@ -123,7 +115,8 @@ export default function AdminPartnersPage() {
               type="text"
               required
               value={form.slug}
-              onChange={e => setForm(prev => ({ ...prev, slug: e.target.value }))}
+              onChange={e => setForm(prev => ({ ...prev, slug: e.target.value.toLowerCase() }))}
+              onBlur={e => setForm(prev => ({ ...prev, slug: slugify(e.target.value) }))}
               placeholder="kostas-garage"
               className="bg-background border border-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-muted focus:outline-none focus:border-accent transition-colors font-mono"
             />
