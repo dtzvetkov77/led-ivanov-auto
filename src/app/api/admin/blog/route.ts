@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateSite } from '@/lib/revalidate'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 function slugify(text: string) {
@@ -45,5 +46,6 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateSite()
   return NextResponse.json(data, { status: 201 })
 }

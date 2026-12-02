@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateSite } from '@/lib/revalidate'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 export async function GET(req: NextRequest) {
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
       .single()
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    revalidateSite()
     return NextResponse.json(data)
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Server error'
@@ -50,5 +52,6 @@ export async function DELETE(req: NextRequest) {
   const { id } = await req.json()
   const { error } = await supabase.from('service_images').delete().eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateSite()
   return NextResponse.json({ ok: true })
 }

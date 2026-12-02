@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 import { uploadFile } from '@/lib/upload'
 
 type Review = {
@@ -75,6 +76,7 @@ export default function ReviewForm({ review }: Props) {
       const { error: err } = await supabase.from('customer_reviews').update(payload).eq('id', review.id)
       if (err) { setError(err.message); setSaving(false); return }
     }
+    await refreshSite()
     router.push('/admin/reviews')
     router.refresh()
   }

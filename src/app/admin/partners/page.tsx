@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 
 type Partner = {
   id: string
@@ -63,6 +64,7 @@ export default function AdminPartnersPage() {
         setError(data.error ?? 'Грешка при създаване')
       } else {
         setForm(EMPTY_FORM)
+        await refreshSite()
         await fetchPartners()
       }
     } catch {
@@ -74,6 +76,7 @@ export default function AdminPartnersPage() {
 
   async function togglePublished(id: string, current: boolean) {
     await supabase.from('partners').update({ published: !current }).eq('id', id)
+    await refreshSite()
     setPartners(prev => prev.map(p => p.id === id ? { ...p, published: !current } : p))
   }
 
@@ -81,6 +84,7 @@ export default function AdminPartnersPage() {
     if (!confirm(`Изтриване на "${name}"? Действието е необратимо.`)) return
     await supabase.from('partner_images').delete().eq('partner_id', id)
     await supabase.from('partners').delete().eq('id', id)
+    await refreshSite()
     setPartners(prev => prev.filter(p => p.id !== id))
   }
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateSite } from '@/lib/revalidate'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 type Props = { params: Promise<{ id: string }> }
@@ -33,6 +34,7 @@ export async function PUT(req: NextRequest, { params }: Props) {
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateSite()
   return NextResponse.json(data)
 }
 
@@ -45,5 +47,6 @@ export async function DELETE(_req: NextRequest, { params }: Props) {
   const service = createServiceClient()
   const { error } = await service.from('blog_posts').delete().eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  revalidateSite()
   return NextResponse.json({ ok: true })
 }

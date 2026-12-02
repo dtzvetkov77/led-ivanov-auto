@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 import type { ProductAttribute, ProductVariation } from '@/lib/types'
 
 type Props = {
@@ -172,6 +173,7 @@ export default function VariationStockEditor({ productId, attributes, variations
     const { error: err } = await supabase.from('products').update(update).eq('id', productId)
     setSaving(false)
     if (err) { setError(err.message); return }
+    await refreshSite()
     setSaved(true)
     router.refresh()
   }

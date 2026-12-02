@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 
 type Partner = {
   id: string
@@ -86,6 +87,7 @@ export default function AdminPartnerDetailPage() {
         published: partner.published,
       })
       .eq('id', id)
+    if (!error) await refreshSite()
     setSaving(false)
     setSaveMsg(error ? `Грешка: ${error.message}` : 'Запазено успешно')
     setTimeout(() => setSaveMsg(null), 3000)
@@ -152,6 +154,7 @@ export default function AdminPartnerDetailPage() {
       .single()
     setAddingImg(false)
     if (!error && data) {
+      await refreshSite()
       setImages(prev => [...prev, data as PartnerImage])
       setImgCaption('')
       input.value = ''
@@ -160,6 +163,7 @@ export default function AdminPartnerDetailPage() {
 
   async function handleDeleteImage(imgId: string) {
     await supabase.from('partner_images').delete().eq('id', imgId)
+    await refreshSite()
     setImages(prev => prev.filter(i => i.id !== imgId))
   }
 

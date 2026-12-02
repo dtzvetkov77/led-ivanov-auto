@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 
 type RelType = 'bundle' | 'upsell' | 'downsell' | 'crosssell'
 type RelProduct = { id: string; name: string; price: number; sale_price: number | null; images: string[] }
@@ -62,6 +63,7 @@ export default function ProductRelationsManager({ productId }: { productId: stri
       .from('product_relations')
       .insert({ product_id: productId, related_id: related.id, type: activeType, position: pos })
     if (!error) {
+      await refreshSite()
       await loadRelations()
       setQuery('')
       setResults([])
@@ -72,6 +74,7 @@ export default function ProductRelationsManager({ productId }: { productId: stri
   async function removeRelation(id: string) {
     setSaving(id)
     await supabase.from('product_relations').delete().eq('id', id)
+    await refreshSite()
     setRelations(prev => prev.filter(r => r.id !== id))
     setSaving(null)
   }

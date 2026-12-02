@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 import { uploadFile } from '@/lib/upload'
 
 type GalleryImage = {
@@ -44,6 +45,7 @@ export default function AdminGalleryPage() {
           body: JSON.stringify({ url }),
         })
       }
+      await refreshSite()
       await fetchImages()
     } finally {
       setUploading(false)
@@ -52,11 +54,13 @@ export default function AdminGalleryPage() {
 
   async function updateImage(id: string, patch: Partial<GalleryImage>) {
     await supabase.from('gallery_images').update(patch).eq('id', id)
+    await refreshSite()
     setImages(prev => prev.map(img => img.id === id ? { ...img, ...patch } : img))
   }
 
   async function deleteImage(id: string) {
     await supabase.from('gallery_images').delete().eq('id', id)
+    await refreshSite()
     setImages(prev => prev.filter(img => img.id !== id))
   }
 

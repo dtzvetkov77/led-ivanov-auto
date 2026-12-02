@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 import { uploadFile } from '@/lib/upload'
 import RichTextEditor from './RichTextEditor'
 import type { Product, Category, Make, Model } from '@/lib/types'
@@ -165,6 +166,8 @@ export default function ProductForm({ product, categories, makes, models = [], s
     if (modelIds.length > 0) {
       await supabase.from('product_models').insert(modelIds.map(mid => ({ product_id: productId, model_id: mid })))
     }
+
+    await refreshSite()
 
     // New products land on the edit page so variations can be added right away
     router.push(isNew ? `/admin/products/${productId}` : '/admin/products')

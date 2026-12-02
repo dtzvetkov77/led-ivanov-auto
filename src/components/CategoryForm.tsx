@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { refreshSite } from '@/lib/refresh-site'
 import { uploadFile } from '@/lib/upload'
 import type { Category } from '@/lib/types'
 
@@ -96,6 +97,7 @@ export default function CategoryForm({ category }: Props) {
       const { error: err } = await supabase.from('categories').update(payload).eq('id', category.id)
       if (err) { setError(err.message); setSaving(false); return }
     }
+    await refreshSite()
     router.push('/admin/categories')
     router.refresh()
   }
