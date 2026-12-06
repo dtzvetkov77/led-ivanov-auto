@@ -256,11 +256,11 @@ export default function HeroFilter({ reviews }: { reviews: GoogleReviews }) {
       <div className="absolute inset-0"
         style={{ background: 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(180,0,0,0.15) 0%, transparent 70%)' }} />
 
-      <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-16 text-center">
+      <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-8 md:py-16 text-center">
 
-        {/* Badges row */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
-        <span className="inline-flex items-center gap-2 bg-accent/15 border border-accent/30 text-accent text-xs px-4 py-1.5 rounded-full font-semibold tracking-widest uppercase">
+        {/* Badges row (brand badge hidden on mobile: the logo is already in the header) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-5 md:mb-8">
+        <span className="hidden sm:inline-flex items-center gap-2 bg-accent/15 border border-accent/30 text-accent text-xs px-4 py-1.5 rounded-full font-semibold tracking-widest uppercase">
           <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
@@ -272,15 +272,17 @@ export default function HeroFilter({ reviews }: { reviews: GoogleReviews }) {
         </div>
 
         {/* Headline */}
-        <h1 className="font-display font-bold leading-none mb-2 tracking-wide uppercase"
-          style={{ fontSize: 'clamp(2.4rem, 7vw, 5rem)' }}>
-          ШОФИРАЙ <span className="text-accent">УВЕРЕНО,</span>
+        {/* Keyword-first H1 ("LED крушки за фарове"); fixed two-line break so it never orphans a word on mobile. */}
+        <h1 className="font-display font-bold leading-[0.95] mb-3 md:mb-4 tracking-wide uppercase"
+          style={{ fontSize: 'clamp(2.6rem, 11vw, 5rem)' }}>
+          <span className="block text-accent">LED крушки</span>
+          <span className="block">за фарове</span>
         </h1>
-        <h2 className="font-display font-bold leading-none text-white/85 mb-6 tracking-wide uppercase"
-          style={{ fontSize: 'clamp(1.8rem, 5.5vw, 4rem)' }}>
-          ДОРИ В НАЙ-ТЪМНАТА НОЩ
-        </h2>
-        <p className="text-muted text-sm sm:text-base max-w-lg mx-auto mb-10 leading-relaxed">
+        <p className="font-display font-bold leading-tight text-white/85 mb-4 md:mb-6 tracking-wide uppercase text-balance"
+          style={{ fontSize: 'clamp(1.05rem, 4.2vw, 1.75rem)' }}>
+          Шофирай уверено, дори в най-тъмната нощ
+        </p>
+        <p className="text-muted text-sm sm:text-base max-w-lg mx-auto mb-6 md:mb-10 leading-relaxed text-balance">
           Висококачествени LED крушки за фарове — Plug & Play монтаж, без CanBus грешки, с до 2 години гаранция.
         </p>
 
