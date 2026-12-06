@@ -278,7 +278,7 @@ export default function HeroFilter({ reviews }: { reviews: GoogleReviews }) {
           <span className="block text-accent">LED крушки</span>
           <span className="block">за фарове</span>
         </h1>
-        <p className="font-display font-bold leading-tight text-white/85 mb-4 md:mb-6 tracking-wide uppercase text-balance"
+        <p className="hidden md:block font-display font-bold leading-tight text-white/85 mb-4 md:mb-6 tracking-wide uppercase text-balance"
           style={{ fontSize: 'clamp(1.05rem, 4.2vw, 1.75rem)' }}>
           Шофирай уверено, дори в най-тъмната нощ
         </p>
