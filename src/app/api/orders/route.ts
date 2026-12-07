@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceClient()
   const { data: dbProducts, error: productsError } = await supabase
     .from('products')
-    .select('id, price, sale_price, variations, published')
+    .select('id, sku, price, sale_price, variations, published')
     .in('id', baseIds)
     .eq('published', true)
 
@@ -92,18 +92,22 @@ export async function POST(req: NextRequest) {
     const baseId = item.product_id.split('__')[0]
     const dbProduct = productMap.get(baseId)!
     let price = Number(dbProduct.sale_price ?? dbProduct.price)
+    let sku: string | null = dbProduct.sku ?? null
 
     if (item.product_id.includes('__')) {
       const attrsJson = item.product_id.slice(baseId.length + 2)
       try {
         const attrs = JSON.parse(attrsJson)
-        const variation = (dbProduct.variations as Array<{ attributes: Record<string, string>; price: number; sale_price: number | null }> | null)
+        const variation = (dbProduct.variations as Array<{ attributes: Record<string, string>; price: number; sale_price: number | null; sku?: string | null }> | null)
           ?.find(v => Object.entries(attrs).every(([k, val]) => v.attributes[k] === val))
-        if (variation) price = Number(variation.sale_price ?? variation.price)
+        if (variation) {
+          price = Number(variation.sale_price ?? variation.price)
+          if (variation.sku) sku = variation.sku
+        }
       } catch { /* malformed attrs — fall back to base price */ }
     }
 
-    return { ...item, price }
+    return { ...item, price, sku }
   })
 
   const subtotal = validatedItems.reduce((s, i) => s + i.price * i.qty, 0)

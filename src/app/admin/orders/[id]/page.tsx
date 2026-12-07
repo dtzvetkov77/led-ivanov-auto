@@ -55,6 +55,7 @@ export default async function AdminOrderDetailPage({ params }: Props) {
               <span className="flex-1 min-w-0">
                 <span className="line-clamp-2 hover:text-accent transition-colors">{itemName} × {item.qty}</span>
                 {itemVariation && <span className="block text-xs text-muted mt-0.5">{itemVariation}</span>}
+                {item.sku && <span className="block text-[11px] font-mono text-muted mt-0.5">Код: {item.sku}</span>}
               </span>
               <span className="text-accent shrink-0">{(item.price * item.qty).toFixed(2)} €</span>
             </Link>

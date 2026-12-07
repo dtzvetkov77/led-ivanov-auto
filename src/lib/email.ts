@@ -62,7 +62,7 @@ function itemsTable(items: Order['items']) {
     return `
     <tr>
       <td style="padding:12px 16px;color:#ffffff;font-size:13px;border-bottom:1px solid #222222;">
-        ${esc(name)}${variation ? `<div style="color:#888888;font-size:11px;margin-top:3px;">${esc(variation)}</div>` : ''}
+        ${esc(name)}${variation ? `<div style="color:#888888;font-size:11px;margin-top:3px;">${esc(variation)}</div>` : ''}${i.sku ? `<div style="color:#666666;font-size:11px;margin-top:3px;font-family:monospace;">Код: ${esc(i.sku)}</div>` : ''}
       </td>
       <td style="padding:12px 16px;color:#aaaaaa;font-size:13px;border-bottom:1px solid #222222;text-align:center;white-space:nowrap;">${i.qty} бр.</td>
       <td style="padding:12px 16px;color:#c8102e;font-size:13px;font-weight:700;border-bottom:1px solid #222222;text-align:right;white-space:nowrap;">${(i.price * i.qty).toFixed(2)} €</td>

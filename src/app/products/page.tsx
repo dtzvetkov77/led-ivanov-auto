@@ -103,7 +103,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     const words = params.q.trim().split(/\s+/).filter(Boolean)
     for (const word of words) {
       const safe = word.replace(/[%_]/g, '\\$&')
-      query = query.or(`name.ilike.%${safe}%,short_description.ilike.%${safe}%,description.ilike.%${safe}%`)
+      query = query.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%,short_description.ilike.%${safe}%,description.ilike.%${safe}%`)
     }
   }
 

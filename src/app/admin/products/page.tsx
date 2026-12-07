@@ -13,10 +13,13 @@ export default async function AdminProductsPage({ searchParams }: Props) {
 
   let query = supabase
     .from('products')
-    .select('id, name, slug, price, sale_price, published, images, category:categories!category_id(id, name)')
+    .select('id, name, slug, sku, price, sale_price, published, images, category:categories!category_id(id, name)')
     .order('position')
 
-  if (q) query = query.ilike('name', `%${q}%`)
+  if (q) {
+    const safe = q.replace(/[%_,()]/g, '')
+    query = query.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`)
+  }
   if (cat) query = query.eq('category_id', cat)
   if (pub === '1') query = query.eq('published', true)
   if (pub === '0') query = query.eq('published', false)
@@ -59,6 +62,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             render: p => (
               <Link href={`/admin/products/${p.id}`} className="text-accent hover:underline line-clamp-2 max-w-xs block leading-snug">
                 {p.name}
+                {p.sku && <span className="block text-[11px] font-mono text-muted mt-0.5">{p.sku}</span>}
               </Link>
             ),
           },

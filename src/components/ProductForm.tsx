@@ -26,6 +26,7 @@ export default function ProductForm({ product, categories, makes, models = [], s
 
   const [form, setForm] = useState({
     name: product?.name ?? '',
+    sku: product?.sku ?? '',
     description: product?.description ?? '',
     short_description: product?.short_description ?? '',
     price: String(product?.price ?? ''),
@@ -112,6 +113,11 @@ export default function ProductForm({ product, categories, makes, models = [], s
     })
   }
 
+  const skuError = (err: { code?: string; message: string }) =>
+    err.code === '23505' && err.message.includes('sku')
+      ? `Артикулен код ${form.sku.trim().toUpperCase()} вече се използва от друг продукт`
+      : err.message
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -121,6 +127,8 @@ export default function ProductForm({ product, categories, makes, models = [], s
     const payload: Record<string, unknown> = {
       name: form.name.trim(),
       slug: product?.slug ?? slugify(form.name),
+      // Empty = keep the current code (new products get the next LIA-xxxx from the DB)
+      ...(form.sku.trim() ? { sku: form.sku.trim().toUpperCase() } : {}),
       description: form.description || null,
       short_description: form.short_description || null,
       stock_quantity: form.stock_quantity !== '' ? parseInt(form.stock_quantity, 10) : null,
@@ -138,11 +146,11 @@ export default function ProductForm({ product, categories, makes, models = [], s
     let productId = product?.id
     if (isNew) {
       const { data, error: err } = await supabase.from('products').insert(payload).select('id').single()
-      if (err) { setError(err.message); setSaving(false); return }
+      if (err) { setError(skuError(err)); setSaving(false); return }
       productId = data.id
     } else {
       const { error: err } = await supabase.from('products').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', product.id)
-      if (err) { setError(err.message); setSaving(false); return }
+      if (err) { setError(skuError(err)); setSaving(false); return }
     }
 
     // Sync product_categories
@@ -185,6 +193,17 @@ export default function ProductForm({ product, categories, makes, models = [], s
         <div className="sm:col-span-2">
           <label className="block text-xs text-muted mb-1.5 uppercase tracking-wider">Наименование *</label>
           <input type="text" value={form.name} onChange={set('name')} required className={inputCls} />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="block text-xs text-muted mb-1.5 uppercase tracking-wider">Артикулен код</label>
+          <input
+            type="text"
+            value={form.sku}
+            onChange={e => setForm(f => ({ ...f, sku: e.target.value.toUpperCase() }))}
+            placeholder={isNew ? 'Автоматично (LIA-xxxx)' : ''}
+            className={`${inputCls} font-mono`}
+          />
+          <p className="text-xs text-muted mt-1">Попълва се автоматично. Може да го смените с код на доставчика.</p>
         </div>
         <div>
           <label className="block text-xs text-muted mb-1.5 uppercase tracking-wider">

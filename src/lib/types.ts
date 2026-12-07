@@ -23,6 +23,7 @@ export type Product = {
   id: string
   name: string
   slug: string
+  sku: string | null
   description: string | null
   short_description: string | null
   price: number
@@ -61,6 +62,7 @@ export type CartItem = {
   image: string
   qty: number
   category_slug?: string
+  sku?: string | null // set server-side when the order is saved
 }
 
 export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'

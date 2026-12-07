@@ -233,7 +233,7 @@ export default async function ProductPage({ params }: Props) {
     name: p.name,
     description: p.short_description ? p.short_description.replace(/<[^>]+>/g, '') : undefined,
     image: p.images ?? [],
-    sku: p.id,
+    sku: p.sku ?? p.id,
     brand: { '@type': 'Brand', name: 'LED Ivanov Auto' },
     offers: {
       '@type': 'Offer',
@@ -322,7 +322,13 @@ export default async function ProductPage({ params }: Props) {
             </Link>
           )}
 
-          <h1 className="text-2xl md:text-3xl font-black mb-3 leading-tight wrap-break-word">{p.name}</h1>
+          <h1 className="text-2xl md:text-3xl font-black mb-2 leading-tight wrap-break-word">{p.name}</h1>
+
+          {p.sku && (
+            <p className="text-xs text-muted mb-3">
+              Арт. код: <span className="font-mono text-white/85 select-all">{p.sku}</span>
+            </p>
+          )}
 
           <GoogleRatingBadge reviews={await getGoogleReviews()} className="self-start mb-4" />
 

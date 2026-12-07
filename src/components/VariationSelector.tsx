@@ -64,7 +64,7 @@ export default function VariationSelector({
             </span>
           )}
           {matchedVariation && matchedVariation.sku && (
-            <span className="text-xs text-muted ml-auto">SKU: {matchedVariation.sku}</span>
+            <span className="text-xs text-muted ml-auto">Код: {matchedVariation.sku}</span>
           )}
         </div>
       </div>

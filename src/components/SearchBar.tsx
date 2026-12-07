@@ -95,7 +95,7 @@ export default function SearchBar() {
         .limit(60)
       for (const word of words) {
         const variants = [word, ...(SYNONYMS[word.toLowerCase()] ?? [])].map(w => w.replace(/[%_]/g, '\\$&'))
-        q = q.or(variants.flatMap(v => [`name.ilike.%${v}%`, `short_description.ilike.%${v}%`, `description.ilike.%${v}%`]).join(','))
+        q = q.or(variants.flatMap(v => [`name.ilike.%${v}%`, `sku.ilike.%${v}%`, `short_description.ilike.%${v}%`, `description.ilike.%${v}%`]).join(','))
       }
       const { data } = await q
       // Word-start name matches first ("лед" in "LED", not in "огледала"), then the rest.
