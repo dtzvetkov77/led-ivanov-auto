@@ -1,6 +1,7 @@
 import { createPublicClient } from '@/lib/supabase/server'
 import type { Product } from '@/lib/types'
 import HeroFilter from '@/components/HeroFilter'
+import CarFinder from '@/components/CarFinder'
 import { getGoogleReviews } from '@/lib/google-reviews'
 import BestsellersGrid from '@/components/BestsellersGrid'
 import ProductSlider from '@/components/ProductSlider'
@@ -80,10 +81,13 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero filter ───────────────────────────────────────────────── */}
-      <HeroFilter reviews={await getGoogleReviews()} makes={sortMakes((makesData ?? []) as Make[])} />
+      <HeroFilter reviews={await getGoogleReviews()} />
+
+      {/* ── Car finder: brand -> model -> products ─────────────────────── */}
+      <CarFinder makes={sortMakes((makesData ?? []) as Make[])} />
 
       {/* ── Bestsellers ───────────────────────────────────────────────── */}
-      <section className="bg-surface border-y border-border py-16">
+      <section className="py-16">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-10">
             <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">ТОП ПРОДУКТИ</span>

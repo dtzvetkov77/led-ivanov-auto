@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import ModelPicker from '@/components/ModelPicker'
+import FinderSteps from '@/components/FinderSteps'
 import { JsonLd } from '@/components/JsonLd'
 import { brandLogo } from '@/lib/brands'
 import { getMake, getModels } from '@/lib/brand-data'
@@ -39,8 +40,16 @@ export default async function MakePage({ params }: Props) {
         ],
       }} />
 
-      <Link href="/#marki" className="inline-flex items-center gap-2 text-base font-bold text-accent mb-5">
-        <span aria-hidden>&larr;</span> Друга марка
+      <div className="mb-8">
+        <FinderSteps current={2} steps={[
+          { label: 'Марка', value: make.name, href: '/#izberi-kola' },
+          { label: 'Модел' },
+          { label: 'Продукти' },
+        ]} />
+      </div>
+
+      <Link href="/#izberi-kola" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-white border border-border-2 rounded-full px-4 py-2 mb-5 transition-colors">
+        <span aria-hidden>&larr;</span> Смени марката
       </Link>
 
       <div className="flex items-center gap-4 mb-6">

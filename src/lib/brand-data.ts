@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { createPublicClient } from '@/lib/supabase/server'
 import type { Product } from '@/lib/types'
 import type { Chip } from '@/components/CategoryProductGrid'
+import type { ModelItem } from '@/components/ModelTile'
 import { modelSlug, sortModels, type Make } from '@/lib/brands'
 
 const CARD_FIELDS = 'id,name,slug,price,sale_price,images,stock_quantity,attributes,variations'
@@ -11,11 +12,12 @@ export const getMake = cache(async (slug: string): Promise<Make | null> => {
   return data
 })
 
-export const getModels = cache(async (makeId: string) => {
-  const { data } = await createPublicClient().from('models').select('id,name').eq('make_id', makeId)
+// select('*') so pages keep working before migration 021 (image_url) has run.
+export const getModels = cache(async (makeId: string): Promise<ModelItem[]> => {
+  const { data } = await createPublicClient().from('models').select('*').eq('make_id', makeId)
   const seen = new Set<string>()
-  return sortModels(data ?? [])
-    .map(m => ({ ...m, slug: modelSlug(m.name) }))
+  return sortModels((data ?? []) as { id: string; name: string; image_url?: string | null }[])
+    .map(m => ({ id: m.id, name: m.name, slug: modelSlug(m.name), image_url: m.image_url ?? null }))
     .filter(m => m.slug && !seen.has(m.slug) && seen.add(m.slug))
 })
 

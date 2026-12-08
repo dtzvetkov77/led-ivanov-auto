@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import CategoryProductGrid from '@/components/CategoryProductGrid'
+import FinderSteps from '@/components/FinderSteps'
 import { JsonLd } from '@/components/JsonLd'
 import { createPublicClient } from '@/lib/supabase/server'
 import { brandLogo } from '@/lib/brands'
@@ -65,14 +66,24 @@ export default async function ModelPage({ params }: Props) {
         ],
       }} />
 
-      <Link href={`/marki/${make.slug}`} className="inline-flex items-center gap-2 text-base font-bold text-accent mb-5">
+      <div className="mb-8">
+        <FinderSteps current={3} steps={[
+          { label: 'Марка', value: make.name, href: '/#izberi-kola' },
+          { label: 'Модел', value: model.name, href: `/marki/${make.slug}` },
+          { label: 'Продукти' },
+        ]} />
+      </div>
+
+      <Link href={`/marki/${make.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-white border border-border-2 rounded-full px-4 py-2 mb-5 transition-colors">
         <span aria-hidden>&larr;</span> Друг модел {make.name}
       </Link>
 
       <div className="flex items-center gap-4 mb-6">
-        <div className="bg-white rounded-xl p-2 shrink-0">
-          <img src={brandLogo(make.slug)} alt={make.name} width={64} height={64} className="w-12 h-12 md:w-16 md:h-16 object-contain" />
-        </div>
+        {model.image_url
+          ? <img src={model.image_url} alt={full} width={160} height={100} className="w-28 h-[70px] md:w-40 md:h-25 object-cover rounded-xl shrink-0 border border-border" />
+          : <div className="bg-white rounded-xl p-2 shrink-0">
+              <img src={brandLogo(make.slug)} alt={make.name} width={64} height={64} className="w-12 h-12 md:w-16 md:h-16 object-contain" />
+            </div>}
         <div>
           <h1 className="text-2xl md:text-4xl font-black leading-tight">LED крушки за {full}</h1>
           <p className="text-muted text-base mt-1">

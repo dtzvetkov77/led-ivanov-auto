@@ -6,7 +6,9 @@ import { brandLogo, type Make } from '@/lib/brands'
 // How many logos show before "Всички марки" on phones; desktop always shows every make.
 const MOBILE_INITIAL = 12
 
-export default function BrandGrid({ makes }: { makes: Make[] }) {
+// Step 1 of the car finder. Cards stay real links to /marki/<make> (crawlable, work without JS);
+// with onPick the click is handled in place instead.
+export default function BrandGrid({ makes, onPick }: { makes: Make[]; onPick?: (m: Make) => void }) {
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)
 
@@ -16,37 +18,25 @@ export default function BrandGrid({ makes }: { makes: Make[] }) {
 
   return (
     <div>
-      <div className="relative max-w-md mx-auto mb-4">
-        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.35-4.35" strokeLinecap="round" />
-        </svg>
-        <input
-          type="search"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder="Напишете марката, напр. BMW"
-          aria-label="Търсене на марка"
-          className="w-full bg-white text-black placeholder:text-neutral-500 rounded-xl pl-12 pr-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-accent"
-        />
-      </div>
+      <SearchInput value={query} onChange={setQuery} placeholder="Търсете марка, напр. BMW" label="Търсене на марка" />
 
-      <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3">
+      <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-3">
         {shown.map((m, i) => (
           <li key={m.id} className={collapsed && i >= MOBILE_INITIAL ? 'hidden md:block' : ''}>
             <Link
               href={`/marki/${m.slug}`}
-              className="group flex flex-col items-center justify-center gap-1.5 bg-white rounded-xl px-2 pt-3 pb-2 h-full border-2 border-transparent hover:border-accent focus-visible:border-accent transition-colors"
+              onClick={onPick ? e => { e.preventDefault(); onPick(m) } : undefined}
+              className="group flex flex-col items-center justify-center gap-2 bg-white rounded-2xl px-2 pt-4 pb-3 h-full ring-1 ring-black/5 shadow-[0_4px_14px_-6px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 hover:ring-2 hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent transition-all duration-200"
             >
               <img
                 src={brandLogo(m.slug)}
                 alt=""
-                width={56}
-                height={56}
+                width={64}
+                height={64}
                 loading="lazy"
-                className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
+                className="w-12 h-12 sm:w-14 sm:h-14 object-contain group-hover:scale-105 transition-transform"
               />
-              <span className="text-[12px] sm:text-[13px] font-bold text-neutral-900 text-center leading-tight group-hover:text-accent">
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-neutral-800 text-center leading-tight">
                 {m.name}
               </span>
             </Link>
@@ -55,7 +45,7 @@ export default function BrandGrid({ makes }: { makes: Make[] }) {
       </ul>
 
       {shown.length === 0 && (
-        <p className="text-center text-sm text-white/80 py-6">
+        <p className="text-center text-sm text-muted py-6">
           Няма такава марка. Обадете се на <a href="tel:+359999997996" className="text-accent font-bold underline">099 999 7996</a> и ще ви помогнем.
         </p>
       )}
@@ -64,11 +54,32 @@ export default function BrandGrid({ makes }: { makes: Make[] }) {
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="md:hidden mt-3 w-full bg-white/10 border border-white/20 text-white rounded-xl py-3.5 font-bold text-base"
+          className="md:hidden mt-4 w-full bg-surface-2 border border-border-2 rounded-xl py-3.5 font-bold text-base"
         >
           Покажи всички марки ({makes.length})
         </button>
       )}
+    </div>
+  )
+}
+
+export function SearchInput({ value, onChange, placeholder, label }: {
+  value: string; onChange: (v: string) => void; placeholder: string; label: string
+}) {
+  return (
+    <div className="relative max-w-md mx-auto mb-5">
+      <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" strokeLinecap="round" />
+      </svg>
+      <input
+        type="search"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className="w-full bg-white text-black placeholder:text-neutral-500 rounded-full pl-12 pr-4 py-3.5 text-base shadow-[0_4px_14px_-6px_rgba(0,0,0,0.6)] focus:outline-none focus:ring-2 focus:ring-accent"
+      />
     </div>
   )
 }
