@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { CATEGORY_PAGE_CONFIGS } from '@/lib/categoryPages'
 import { ARTICLES } from '@/lib/articles'
+import { modelSlug } from '@/lib/brands'
 
 export const revalidate = 3600
 
@@ -9,10 +10,12 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.ledivanovauto.com
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient()
-  const [{ data: products }, { data: blogPosts }, { data: partners }] = await Promise.all([
+  const [{ data: products }, { data: blogPosts }, { data: partners }, { data: makes }, { data: models }] = await Promise.all([
     supabase.from('products').select('slug, updated_at').eq('published', true),
     supabase.from('blog_posts').select('slug, updated_at').eq('published', true),
     supabase.from('partners').select('slug, description').eq('published', true),
+    supabase.from('makes').select('id, slug'),
+    supabase.from('models').select('make_id, name, product_models(count)').range(0, 4999),
   ])
 
   // Only partner pages with their own description; empty ones are noindex
@@ -27,6 +30,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'monthly',
     priority: 0.4,
   }))
+
+  // Brand pages, and model pages that have products linked (see src/app/marki)
+  const makeSlugById = new Map((makes ?? []).map(m => [m.id, m.slug]))
+  const brandUrls: MetadataRoute.Sitemap = (makes ?? []).map(m => ({
+    url: `${SITE}/marki/${m.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
+  const seenModel = new Set<string>()
+  const modelUrls: MetadataRoute.Sitemap = []
+  for (const m of (models ?? []) as unknown as { make_id: string; name: string; product_models: { count: number }[] }[]) {
+    const make = makeSlugById.get(m.make_id)
+    const slug = modelSlug(m.name)
+    if (!make || !slug || !(m.product_models?.[0]?.count > 0)) continue
+    const url = `${SITE}/marki/${make}/${slug}`
+    if (seenModel.has(url)) continue
+    seenModel.add(url)
+    modelUrls.push({ url, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 })
+  }
 
   const productUrls: MetadataRoute.Sitemap = (products ?? []).map(p => ({
     url: `${SITE}/products/${p.slug}`,
@@ -69,10 +92,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/contact`,                        lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/gallery`,                        lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.6 },
     { url: `${SITE}/video`,                          lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.5 },
+    ...brandUrls,
     ...partnerUrls,
     ...categoryUrls,
     ...blogUrls,
     ...articleUrls,
     ...productUrls,
+    ...modelUrls,
   ]
 }

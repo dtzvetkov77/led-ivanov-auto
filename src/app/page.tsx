@@ -10,6 +10,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { PRODUCT_CATEGORIES } from '@/lib/categories'
 import { optImg } from '@/lib/img'
+import { sortMakes, type Make } from '@/lib/brands'
 
 const STATIC_PARTNERS = [
   { slug: 'kostas-garage',     name: "Kosta's Garage",      city: 'Бяла Слатина',                    phone: '+359895756194', cover_image: null as string | null, logo_url: null as string | null },
@@ -27,9 +28,10 @@ export const revalidate = 600
 
 export default async function HomePage() {
   const supabase = createPublicClient()
-  const [{ data: partnersData }, { data: categoriesData }] = await Promise.all([
+  const [{ data: partnersData }, { data: categoriesData }, { data: makesData }] = await Promise.all([
     supabase.from('partners').select('slug,name,city,phone,cover_image,logo_url').eq('published', true).order('position'),
     supabase.from('categories').select('id,name,slug,parent_id,image_url').order('name'),
+    supabase.from('makes').select('id,name,slug'),
   ])
   // Bestsellers = every published LED bulb (led-krushki + its subcategories)
   const bulbCat = (categoriesData ?? []).find(c => c.slug === 'led-krushki')
@@ -78,7 +80,25 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero filter ───────────────────────────────────────────────── */}
-      <HeroFilter reviews={await getGoogleReviews()} />
+      <HeroFilter reviews={await getGoogleReviews()} makes={sortMakes((makesData ?? []) as Make[])} />
+
+      {/* ── Bestsellers ───────────────────────────────────────────────── */}
+      <section className="bg-surface border-y border-border py-16">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-10">
+            <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">ТОП ПРОДУКТИ</span>
+            <h2 className="text-2xl md:text-3xl font-black mb-2">НАЙ-ПРОДАВАНИ</h2>
+            <p className="text-muted text-sm">Разгледай най-популярните продукти от LED IVANOV AUTO</p>
+          </div>
+          <BestsellersGrid products={products} />
+          <div className="text-center mt-8">
+            <Link href="/products"
+              className="inline-block border border-accent text-accent hover:bg-accent hover:text-white px-8 py-3 rounded-lg font-bold transition-colors">
+              ВСИЧКИ ПРОДУКТИ
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ── Product series slider ─────────────────────────────────────── */}
       <ProductSlider />
@@ -145,24 +165,6 @@ export default async function HomePage() {
               </Link>
             )
           })}
-        </div>
-      </section>
-
-      {/* ── Bestsellers ───────────────────────────────────────────────── */}
-      <section className="bg-surface border-y border-border py-16">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-10">
-            <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">ТОП ПРОДУКТИ</span>
-            <h2 className="text-2xl md:text-3xl font-black mb-2">НАЙ-ПРОДАВАНИ</h2>
-            <p className="text-muted text-sm">Разгледай най-популярните продукти от LED IVANOV AUTO</p>
-          </div>
-          <BestsellersGrid products={products} />
-          <div className="text-center mt-8">
-            <Link href="/products"
-              className="inline-block border border-accent text-accent hover:bg-accent hover:text-white px-8 py-3 rounded-lg font-bold transition-colors">
-              ВСИЧКИ ПРОДУКТИ
-            </Link>
-          </div>
         </div>
       </section>
 
