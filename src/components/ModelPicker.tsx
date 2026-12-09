@@ -3,11 +3,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { SearchInput } from './BrandGrid'
 import ModelTile, { type ModelItem } from './ModelTile'
-import { normSearch } from '@/lib/searchNorm'
+import { normSearch, normModelQuery } from '@/lib/searchNorm'
 
 export default function ModelPicker({ makeSlug, makeName, models }: { makeSlug: string; makeName: string; models: ModelItem[] }) {
   const [query, setQuery] = useState('')
-  const q = normSearch(query.trim())
+  const q = normModelQuery(query, makeName)
   const shown = q ? models.filter(m => normSearch(m.name).includes(q)) : models
 
   return (

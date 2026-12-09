@@ -11,3 +11,10 @@ export function normSearch(s: string): string {
     .replace(/[а-яё]/g, c => PHONETIC[c] ?? c)
     .replace(/[\s\-_.]+/g, '')
 }
+
+// Model search inside one make: drop the make's own name, so "ауди а4" → "a4" and "ауди" → "" (show all).
+export function normModelQuery(query: string, makeName: string): string {
+  const make = normSearch(makeName)
+  const q = normSearch(query.trim())
+  return make ? q.split(make).join('') : q
+}

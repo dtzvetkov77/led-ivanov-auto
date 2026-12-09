@@ -4,7 +4,7 @@ import Link from 'next/link'
 import BrandGrid, { SearchInput } from './BrandGrid'
 import FinderSteps from './FinderSteps'
 import ModelTile, { type ModelItem } from './ModelTile'
-import { normSearch } from '@/lib/searchNorm'
+import { normSearch, normModelQuery } from '@/lib/searchNorm'
 import { brandLogo, type Make } from '@/lib/brands'
 
 const HASH = '#izberi-kola'
@@ -57,7 +57,7 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
     scrollTop()
   }
 
-  const q = normSearch(query.trim())
+  const q = normModelQuery(query, make?.name ?? '')
   const shownModels = (models ?? []).filter(m => !q || normSearch(m.name).includes(q))
 
   return (
