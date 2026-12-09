@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { brandLogo, type Make } from '@/lib/brands'
+import { normSearch } from '@/lib/searchNorm'
 
 // How many logos show before "Всички марки" on phones; desktop always shows every make.
 const MOBILE_INITIAL = 12
@@ -12,8 +13,8 @@ export default function BrandGrid({ makes, onPick }: { makes: Make[]; onPick?: (
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)
 
-  const q = query.trim().toLowerCase()
-  const shown = q ? makes.filter(m => m.name.toLowerCase().includes(q) || m.slug.includes(q)) : makes
+  const q = normSearch(query.trim())
+  const shown = q ? makes.filter(m => normSearch(m.name).includes(q) || normSearch(m.slug).includes(q)) : makes
   const collapsed = !q && !expanded
 
   return (

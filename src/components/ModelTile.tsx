@@ -15,8 +15,12 @@ export default function ModelTile({ makeSlug, makeName, model, onClick }: {
     >
       <div className="relative aspect-16/10 bg-linear-to-br from-neutral-100 to-neutral-300 overflow-hidden">
         {model.image_url
-          ? <img src={model.image_url} alt={`${makeName} ${model.name}`} loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          ? <>
+              <img src={model.image_url} alt={`${makeName} ${model.name}`} loading="lazy" decoding="async"
+                className="absolute inset-0 w-full h-full object-cover saturate-[0.9] group-hover:saturate-100 group-hover:scale-105 transition-all duration-300" />
+              {/* Photos come from different sources: a shared dark fade at the bottom makes the grid read as one set. */}
+              <div className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+            </>
           : <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-surface-2 to-background">
               <img src={brandLogo(makeSlug)} alt="" loading="lazy" className="w-1/3 h-1/2 object-contain opacity-25 grayscale invert" />
             </div>}

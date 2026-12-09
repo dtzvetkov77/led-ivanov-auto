@@ -4,6 +4,7 @@ import Link from 'next/link'
 import BrandGrid, { SearchInput } from './BrandGrid'
 import FinderSteps from './FinderSteps'
 import ModelTile, { type ModelItem } from './ModelTile'
+import { normSearch } from '@/lib/searchNorm'
 import { brandLogo, type Make } from '@/lib/brands'
 
 const HASH = '#izberi-kola'
@@ -56,8 +57,8 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
     scrollTop()
   }
 
-  const q = query.trim().toLowerCase().replace(/\s+/g, '')
-  const shownModels = (models ?? []).filter(m => !q || m.name.toLowerCase().replace(/\s+/g, '').includes(q))
+  const q = normSearch(query.trim())
+  const shownModels = (models ?? []).filter(m => !q || normSearch(m.name).includes(q))
 
   return (
     <section ref={ref} id="izberi-kola" className="scroll-mt-20 relative py-12 md:py-16 px-4 bg-surface border-y border-border overflow-hidden">
@@ -125,6 +126,9 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
                 <span className="hidden sm:inline text-border-2">|</span>
                 <a href="tel:+359999997996" className="font-bold text-muted hover:text-white">Помощ: 099 999 7996</a>
               </div>
+              {models?.some(m => m.image_url) && (
+                <p className="mt-4 text-center text-[11px] text-muted/70">Снимки на моделите: Wikimedia Commons (CC BY-SA)</p>
+              )}
             </div>
           )}
         </div>

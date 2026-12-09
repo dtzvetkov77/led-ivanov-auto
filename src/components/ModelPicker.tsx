@@ -3,11 +3,12 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { SearchInput } from './BrandGrid'
 import ModelTile, { type ModelItem } from './ModelTile'
+import { normSearch } from '@/lib/searchNorm'
 
 export default function ModelPicker({ makeSlug, makeName, models }: { makeSlug: string; makeName: string; models: ModelItem[] }) {
   const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase().replace(/\s+/g, '')
-  const shown = q ? models.filter(m => m.name.toLowerCase().replace(/\s+/g, '').includes(q)) : models
+  const q = normSearch(query.trim())
+  const shown = q ? models.filter(m => normSearch(m.name).includes(q)) : models
 
   return (
     <div>
@@ -24,6 +25,10 @@ export default function ModelPicker({ makeSlug, makeName, models }: { makeSlug: 
         <p className="text-muted text-center py-6">
           Няма такъв модел. Вижте <Link href={`/products?make=${makeSlug}`} className="text-accent font-bold underline">всички продукти за {makeName}</Link> или се обадете на <a href="tel:+359999997996" className="text-accent font-bold underline">099 999 7996</a>.
         </p>
+      )}
+
+      {models.some(m => m.image_url) && (
+        <p className="mt-4 text-center text-[11px] text-muted/70">Снимки на моделите: Wikimedia Commons (CC BY-SA)</p>
       )}
     </div>
   )
