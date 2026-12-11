@@ -10,6 +10,7 @@ import HomePartnersSection from '@/components/HomePartnersSection'
 import Link from 'next/link'
 import Image from 'next/image'
 import { PRODUCT_CATEGORIES } from '@/lib/categories'
+import CategoryCard from '@/components/CategoryCard'
 import { optImg } from '@/lib/img'
 import { sortMakes, type Make } from '@/lib/brands'
 
@@ -113,28 +114,15 @@ export default async function HomePage() {
           <div className="text-center mb-8">
             <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">НАМЕРЕТЕ ЛЕД КРУШКИ ЗА:</span>
           </div>
-          <div className={`grid gap-4 ${dbSubcategories.length <= 2 ? 'grid-cols-2' : dbSubcategories.length === 3 ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
-            {dbSubcategories.map((cat, i) => {
-              const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-              const img = cat.image_url ?? `${supabaseUrl}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`
-              const hue = (i * 55 + 0) % 360
-              return (
-                <Link
-                  key={cat.slug}
-                  href={`/products?category=${cat.slug === 'migachi' ? 'byagashti-migachi' : cat.slug}`}
-                  className="group relative rounded-2xl overflow-hidden border border-border hover:border-accent transition-all duration-200 aspect-video flex items-end p-4"
-                >
-                  <div className="absolute inset-0"
-                    style={{ background: `linear-gradient(135deg, hsl(${hue} 60% 10%) 0%, #0d0d0d 100%)` }} />
-                  <div className="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-80 transition-opacity"
-                    style={{ backgroundImage: `url(${optImg(img, 640)})` }} />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
-                  <span className="relative z-10 text-sm font-black uppercase leading-tight group-hover:text-accent transition-colors tracking-wide">
-                    {cat.name.toUpperCase()}
-                  </span>
-                </Link>
-              )
-            })}
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            {dbSubcategories.map(cat => (
+              <CategoryCard
+                key={cat.slug}
+                name={cat.name}
+                href={`/products?category=${cat.slug === 'migachi' ? 'byagashti-migachi' : cat.slug}`}
+                img={optImg(cat.image_url ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 640)}
+              />
+            ))}
           </div>
         </section>
       )}
@@ -146,29 +134,16 @@ export default async function HomePage() {
           <h2 className="text-2xl md:text-3xl font-black mb-2">КАТЕГОРИИ</h2>
           <p className="text-muted text-sm">LED крушки, ксенон лампи и авто аксесоари за всяка марка и модел</p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-          {PRODUCT_CATEGORIES.map((cat, i) => {
-            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-            const img = allDbCats.find(c => c.slug === cat.slug)?.image_url
-              ?? `${supabaseUrl}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`
-            const hue = (i * 37 + 200) % 360
-            return (
-              <Link
-                key={cat.slug}
-                href={`/products?category=${cat.slug}`}
-                className="group relative rounded-xl overflow-hidden border border-border hover:border-accent transition-all duration-200 aspect-square flex items-end p-2.5"
-              >
-                <div className="absolute inset-0"
-                  style={{ background: `linear-gradient(135deg, hsl(${hue} 50% 12%) 0%, #0d0d0d 100%)` }} />
-                <div className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${optImg(img, 640)})` }} />
-                <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent group-hover:from-black/50 transition-all" />
-                <span className="relative z-10 text-[10px] font-bold leading-tight group-hover:text-accent transition-colors">
-                  {cat.name.toUpperCase()}
-                </span>
-              </Link>
-            )
-          })}
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {PRODUCT_CATEGORIES.map(cat => (
+            <CategoryCard
+              key={cat.slug}
+              name={cat.name}
+              href={`/products?category=${cat.slug}`}
+              img={optImg(allDbCats.find(c => c.slug === cat.slug)?.image_url
+                ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 640)}
+            />
+          ))}
         </div>
       </section>
 
