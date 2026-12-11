@@ -108,42 +108,33 @@ export default async function HomePage() {
       {/* ── Product series slider ─────────────────────────────────────── */}
       <ProductSlider />
 
-      {/* ── Subcategory shortcuts ─────────────────────────────────────── */}
-      {dbSubcategories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 pt-14 pb-0">
-          <div className="text-center mb-8">
-            <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">НАМЕРЕТЕ ЛЕД КРУШКИ ЗА:</span>
-          </div>
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {dbSubcategories.map(cat => (
-              <CategoryCard
-                key={cat.slug}
-                name={cat.name}
-                href={`/products?category=${cat.slug === 'migachi' ? 'byagashti-migachi' : cat.slug}`}
-                img={optImg(cat.image_url ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 640)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── Categories ───────────────────────────────────────────────── */}
+      {/* ── Categories (subcategories drop down under their parent) ──── */}
       <section className="max-w-7xl mx-auto px-4 py-14">
         <div className="text-center mb-10">
           <span className="text-xs font-bold tracking-[4px] uppercase text-accent mb-3 block">ПРОДУКТИ</span>
           <h2 className="text-2xl md:text-3xl font-black mb-2">КАТЕГОРИИ</h2>
           <p className="text-muted text-sm">LED крушки, ксенон лампи и авто аксесоари за всяка марка и модел</p>
         </div>
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          {PRODUCT_CATEGORIES.map(cat => (
-            <CategoryCard
-              key={cat.slug}
-              name={cat.name}
-              href={`/products?category=${cat.slug}`}
-              img={optImg(allDbCats.find(c => c.slug === cat.slug)?.image_url
-                ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 640)}
-            />
-          ))}
+        <div className="flex flex-wrap justify-center gap-4">
+          {PRODUCT_CATEGORIES.map(cat => {
+            const dbCat = allDbCats.find(c => c.slug === cat.slug)
+            const subs = dbCat
+              ? dbSubcategories
+                  .filter(c => c.parent_id === dbCat.id)
+                  .map(c => ({ name: c.name, href: `/products?category=${c.slug === 'migachi' ? 'byagashti-migachi' : c.slug}` }))
+              : []
+            return (
+              <div key={cat.slug} className="w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]">
+                <CategoryCard
+                  name={cat.name}
+                  href={`/products?category=${cat.slug}`}
+                  img={optImg(dbCat?.image_url
+                    ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 828)}
+                  subs={subs}
+                />
+              </div>
+            )
+          })}
         </div>
       </section>
 
