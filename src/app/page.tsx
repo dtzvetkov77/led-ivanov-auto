@@ -128,8 +128,7 @@ export default async function HomePage() {
                 <CategoryCard
                   name={cat.name}
                   href={`/products?category=${cat.slug}`}
-                  img={optImg(dbCat?.image_url
-                    ?? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/categories/${cat.slug}.webp`, 828)}
+                  img={optImg(`/images/category-banners/${cat.slug === 'стикери' ? 'stikeri' : cat.slug}.webp`, 828)}
                   subs={subs}
                 />
               </div>
