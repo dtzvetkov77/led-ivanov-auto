@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import BrandGrid, { SearchInput } from './BrandGrid'
 import FinderSteps from './FinderSteps'
-import ModelTile, { type ModelItem } from './ModelTile'
-import { normSearch, normModelQuery } from '@/lib/searchNorm'
+import ModelGroups, { modelMatches, type ModelItem } from './ModelGroups'
+import { normModelQuery } from '@/lib/searchNorm'
 import { brandLogo, type Make } from '@/lib/brands'
 
 const HASH = '#izberi-kola'
@@ -58,7 +58,7 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
   }
 
   const q = normModelQuery(query, make?.name ?? '')
-  const shownModels = (models ?? []).filter(m => !q || normSearch(m.name).includes(q))
+  const shownModels = (models ?? []).filter(m => !!make && modelMatches(make.slug, m, q))
 
   return (
     <section ref={ref} id="izberi-kola" className="scroll-mt-20 relative py-12 md:py-16 px-4 bg-surface border-y border-border overflow-hidden">
@@ -104,15 +104,11 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
               {models === null ? (
                 <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" aria-busy>
                   {Array.from({ length: 8 }, (_, i) => (
-                    <li key={i} className="rounded-2xl bg-surface-2 aspect-4/3 animate-pulse" />
+                    <li key={i} className="rounded-xl bg-surface-2 h-16 animate-pulse" />
                   ))}
                 </ul>
               ) : (
-                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {shownModels.map(m => (
-                    <li key={m.id}><ModelTile makeSlug={make.slug} makeName={make.name} model={m} /></li>
-                  ))}
-                </ul>
+                <ModelGroups makeSlug={make.slug} makeName={make.name} models={shownModels} />
               )}
 
               {models !== null && shownModels.length === 0 && (
@@ -126,9 +122,6 @@ export default function CarFinder({ makes }: { makes: Make[] }) {
                 <span className="hidden sm:inline text-border-2">|</span>
                 <a href="tel:+359999997996" className="font-bold text-muted hover:text-white">Помощ: 099 999 7996</a>
               </div>
-              {models?.some(m => m.image_url) && (
-                <p className="mt-4 text-center text-[11px] text-muted/70">Снимки на моделите: Wikimedia Commons (CC BY-SA)</p>
-              )}
             </div>
           )}
         </div>

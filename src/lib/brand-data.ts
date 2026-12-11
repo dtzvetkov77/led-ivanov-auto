@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { createPublicClient } from '@/lib/supabase/server'
 import type { Product } from '@/lib/types'
 import type { Chip } from '@/components/CategoryProductGrid'
-import type { ModelItem } from '@/components/ModelTile'
+import type { ModelItem } from '@/components/ModelGroups'
 import { modelSlug, sortModels, type Make } from '@/lib/brands'
 
 const CARD_FIELDS = 'id,name,slug,price,sale_price,images,stock_quantity,attributes,variations'
