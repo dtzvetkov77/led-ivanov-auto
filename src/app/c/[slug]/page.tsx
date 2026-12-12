@@ -104,6 +104,15 @@ export default async function CategoryLandingPage({ params }: Props) {
           .in('id', ids)
           .order('position')
         products = (data ?? []) as Product[]
+      } else {
+        // Same fallback as /products: no join rows, use the direct category_id column
+        const { data } = await supabase
+          .from('products')
+          .select('*')
+          .eq('published', true)
+          .in('category_id', catIds)
+          .order('position')
+        products = (data ?? []) as Product[]
       }
     }
   }
@@ -138,6 +147,21 @@ export default async function CategoryLandingPage({ params }: Props) {
     .map((p, i) => ({ p, i, acc: ACCESSORY.test(p.name) ? 1 : 0 }))
     .sort((a, b) => a.acc - b.acc || a.i - b.i)
     .map(x => x.p)
+
+  // Brand pages: every other product with the make in its name (Angel Eyes, turn signals,
+  // logo projectors, ...), so make-specific products are linked from their brand page.
+  let brandExtras: Product[] = []
+  if (config.brandFilter) {
+    const shown = new Set(products.map(p => p.id))
+    const { data } = await supabase
+      .from('products')
+      .select('*')
+      .eq('published', true)
+      .or(config.brandFilter.ownMake.map(w => `name.ilike.%${w}%`).join(','))
+      .order('position')
+    brandExtras = ((data ?? []) as Product[]).filter(p => !shown.has(p.id))
+  }
+  const brandName = config.breadcrumb.replace(/^LED Крушки за /, '')
 
   const itemListSchema = products.length > 0 ? {
     '@context': 'https://schema.org',
@@ -192,6 +216,13 @@ export default async function CategoryLandingPage({ params }: Props) {
           <Link href="/products" className="inline-block mt-4 bg-accent text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-accent-hover transition-colors">
             Виж всички продукти
           </Link>
+        </div>
+      )}
+
+      {brandExtras.length > 0 && (
+        <div className="mb-14">
+          <h2 className="text-xl font-black mb-4">Още продукти за {brandName} <span className="text-muted text-sm font-semibold">({brandExtras.length})</span></h2>
+          <ProductGrid products={brandExtras} />
         </div>
       )}
 
