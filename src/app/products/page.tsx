@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import ProductGrid from '@/components/ProductGrid'
 import ProductFilter from '@/components/ProductFilter'
 import { Suspense } from 'react'
+import { categoryLandingHref } from '@/lib/categoryPages'
 
 const PAGE_SIZE = 48
 
@@ -11,8 +12,11 @@ function parsePage(raw?: string): number {
 }
 
 export async function generateMetadata({ searchParams }: Props) {
-  const page = parsePage((await searchParams).page)
-  const path = page > 1 ? `/products?page=${page}` : '/products'
+  const sp = await searchParams
+  const page = parsePage(sp.page)
+  // A plain category filter has a clean /c/ landing page: point the canonical there
+  const landing = sp.category && !sp.make && !sp.model && !sp.q ? categoryLandingHref(sp.category) : null
+  const path = landing ?? (page > 1 ? `/products?page=${page}` : '/products')
   const title = page > 1
     ? `LED крушки и ксенон за автомобили — страница ${page} | LED Ivanov Auto`
     : 'LED крушки и ксенон за автомобили | LED Ivanov Auto'

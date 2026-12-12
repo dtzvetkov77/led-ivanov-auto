@@ -25,6 +25,7 @@ function sanitize(html: string) {
 import type { Product } from '@/lib/types'
 import { optImg } from '@/lib/img'
 import { seoTitle, seoDescription } from '@/lib/seoMeta'
+import { categoryLandingHref } from '@/lib/categoryPages'
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.ledivanovauto.com').replace('http://localhost:3000', 'https://www.ledivanovauto.com')
 
@@ -146,6 +147,10 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound()
 
   const p = product as Product & { category: { name: string; slug: string } | null }
+  // Clean /c/ landing page for the category when one exists; parameter URLs are a fallback
+  const categoryHref = p.category
+    ? categoryLandingHref(p.category.slug) ?? `/products?category=${p.category.slug}`
+    : '/products'
 
   // Related: the next 4 products of the same category, wrapping around. A fixed "first 4"
   // linked the same few products from everywhere and left deep-pagination products without
@@ -269,7 +274,7 @@ export default async function ProductPage({ params }: Props) {
     { name: 'Начало', item: SITE },
     { name: 'Продукти', item: `${SITE}/products` },
   ]
-  if (p.category) breadcrumbItems.push({ name: p.category.name, item: `${SITE}/products?category=${p.category.slug}` })
+  if (p.category) breadcrumbItems.push({ name: p.category.name, item: `${SITE}${categoryHref}` })
   breadcrumbItems.push({ name: p.name, item: `${SITE}/products/${p.slug}` })
 
   const breadcrumbSchema = {
@@ -296,7 +301,7 @@ export default async function ProductPage({ params }: Props) {
         {p.category && (
           <>
             <span>/</span>
-            <Link href={`/products?category=${p.category.slug}`} className="hover:text-white transition-colors">{p.category.name}</Link>
+            <Link href={categoryHref} className="hover:text-white transition-colors">{p.category.name}</Link>
           </>
         )}
         <span>/</span>
@@ -315,7 +320,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="flex flex-col min-w-0">
           {p.category && (
             <Link
-              href={`/products?category=${p.category.slug}`}
+              href={categoryHref}
               className="text-accent text-xs uppercase tracking-[3px] font-bold hover:underline mb-3 inline-block"
             >
               {p.category.name}

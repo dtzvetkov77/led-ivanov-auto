@@ -201,6 +201,34 @@ LED крушките за D-серия са проектирани за дире
     ],
   },
 
+  'byagashti-migachi': {
+    title: 'Динамични Бягащи LED Мигачи за Кола | LED Ivanov Auto',
+    metaDescription: 'Динамични (бягащи) LED мигачи за автомобил — модел-специфични, монтаж на мястото на фабричните. Доставка 1–2 дни с Еконт / Спиди, монтаж в София.',
+    h1: 'Динамични Бягащи LED Мигачи',
+    breadcrumb: 'Бягащи мигачи',
+    categorySlug: 'byagashti-migachi',
+    body: `## Какво са бягащите мигачи
+
+Динамичните, или „бягащи“, мигачи светват последователно отвътре навън, вместо да мигат изцяло. Така посоката на завоя се вижда по-ясно, а колата изглежда по-модерно. Мигачите в този раздел са модел-специфични: всеки продукт е за конкретни марки и модели, посочени в името му, например за страничните огледала. Подробно ръководство: [бягащи мигачи за огледала](/blog/byagashti-migachi-za-ogledala).
+
+## Как да изберете правилния мигач
+
+Проверете марката, модела и годината на колата и сравнете с описанието на продукта. Фейслифт версиите често имат различно огледало или фар. Ако не сте сигурни, пишете ни марка, модел и година на +359 99 999 7996 и ще проверим преди поръчка.
+
+## Грешка на таблото и бързо мигане
+
+LED мигачите консумират по-малко ток от крушката с нажежаема жичка. При някои коли това дава грешка на таблото или по-бързо мигане. Решението е [CANBUS модул](/products/canbus-modul-za-dnevni-svetlinizadna-skorostmigachistop-svetlini). Повече в [грешка, мигане и смущения при LED](/blog/led-krushki-greshka-migane-smushtenia).
+
+## Монтаж
+
+Модел-специфичните мигачи се поставят на мястото на фабричните. В сервиза ни в София можем да ги монтираме и да проверим за грешки. Вижте и [LED дневни светлини](/c/dnevni-svetlini) и [LED крушки за кола](/c/led-krushki-za-kola).`,
+    faq: [
+      { q: 'Ще пасват ли бягащите мигачи на моята кола?', a: 'Всеки продукт е за моделите, посочени в името и описанието му. Пишете ни марка, модел и година и ще потвърдим преди поръчка.' },
+      { q: 'Ще има ли грешка на таблото?', a: 'При някои коли LED мигачите дават грешка или бързо мигане. Тогава се добавя CANBUS модул, който предлагаме.' },
+      { q: 'Монтирате ли мигачите на място?', a: 'Да, в сервиза ни в София. Обадете се предварително на +359 99 999 7996.' },
+    ],
+  },
+
   'led-krushki-canbus': {
     title: 'LED Крушки с CANBUS — Без Грешки на Таблото | LED Ivanov Auto',
     metaDescription: 'LED крушки с CANBUS съвместимост — без грешки на борд компютъра, без мигане. H1, H4, H7, H11, H4 и др. Plug & Play. До 2 год. гаранция.',
@@ -292,4 +320,16 @@ CANBUS декодерите (адаптерите) или вградените C
   },
   'led-krushki-po-marka': BRAND_HUB,
   ...BRAND_PAGE_CONFIGS,
+}
+
+// DB product category slug -> clean /c/ landing page, used instead of /products?category= links.
+const CATEGORY_LANDING_ALIASES: Record<string, string> = {
+  'led-krushki': 'led-krushki-za-kola',
+}
+
+export function categoryLandingHref(categorySlug: string): string | null {
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_PAGE_CONFIGS, categorySlug)) return `/c/${categorySlug}`
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_LANDING_ALIASES, categorySlug)) return `/c/${CATEGORY_LANDING_ALIASES[categorySlug]}`
+  const match = Object.entries(CATEGORY_PAGE_CONFIGS).find(([, c]) => c.categorySlug === categorySlug)
+  return match ? `/c/${match[0]}` : null
 }
