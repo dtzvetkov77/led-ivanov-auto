@@ -2,9 +2,10 @@ import Link from 'next/link'
 
 export type SubLink = { name: string; href: string }
 
-// Big dark category banner: photo on the right fading into black, two-line italic title
+// Dark category banner: photo on the right fading into black, two-line italic title
 // (first word red, rest white), red underline, red + silver diagonal at the bottom-left.
-// Subcategories drop down under the card on hover (desktop) or show as chips (mobile).
+// Subcategories sit under the banner as always-visible chips, so a customer sees every
+// option without hovering. The card lifts 2px and the photo zooms slightly on hover.
 export default function CategoryCard({ name, href, img, subs = [] }: { name: string; href: string; img: string; subs?: SubLink[] }) {
   const [first, ...rest] = name.toUpperCase().split(/\s+/)
   const second = rest.join(' ')
@@ -12,13 +13,10 @@ export default function CategoryCard({ name, href, img, subs = [] }: { name: str
   const size = longest > 11 ? 'text-xl md:text-2xl' : 'text-2xl md:text-[28px]'
 
   return (
-    <div className="group relative">
-      <Link
-        href={href}
-        className="relative block overflow-hidden rounded-md bg-black border border-transparent group-hover:border-accent transition-colors aspect-[16/9]"
-      >
+    <div className="group h-full flex flex-col rounded-lg border border-border bg-surface overflow-hidden transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-[0_18px_40px_-20px_rgba(204,0,0,0.55)]">
+      <Link href={href} className="relative block overflow-hidden bg-black aspect-[16/9]">
         <div
-          className="absolute inset-y-0 right-0 w-[68%] bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+          className="absolute inset-y-0 right-0 w-[68%] bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           style={{ backgroundImage: `url(${img})` }}
         />
         <div className="absolute inset-0 bg-linear-to-r from-black via-black/90 via-30% to-transparent to-75%" />
@@ -32,28 +30,33 @@ export default function CategoryCard({ name, href, img, subs = [] }: { name: str
             <span className="block text-accent">{first}</span>
             {second && <span className="block text-white">{second}</span>}
           </span>
-          <span className="mt-2 h-1 w-12 bg-accent" />
+          <span className="mt-2 h-1 w-12 bg-accent transition-[width] duration-300 group-hover:w-20" />
         </div>
       </Link>
 
-      {subs.length > 0 && (
-        <>
-          <div className="hidden md:group-hover:flex md:group-focus-within:flex absolute left-0 right-0 top-full z-30 -mt-px flex-wrap justify-around gap-x-4 gap-y-2 rounded-b-md border border-t-0 border-accent bg-black/95 px-4 py-4">
+      <div className="flex-1 flex flex-col gap-3 px-4 py-4">
+        {subs.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
             {subs.map(s => (
-              <Link key={s.href} href={s.href} className="text-sm text-white/90 hover:text-accent transition-colors">
-                {s.name}
-              </Link>
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  className="inline-flex items-center rounded-full border border-border-2 bg-surface-2 px-3 py-1.5 text-[13px] text-white/85 hover:border-accent hover:text-white hover:bg-accent/15 transition-colors"
+                >
+                  {s.name}
+                </Link>
+              </li>
             ))}
-          </div>
-          <div className="md:hidden flex flex-wrap gap-2 mt-2">
-            {subs.map(s => (
-              <Link key={s.href} href={s.href} className="text-xs rounded-full border border-white/15 px-3 py-1.5 text-white/85 hover:border-accent hover:text-accent">
-                {s.name}
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+          </ul>
+        )}
+        <Link
+          href={href}
+          className="mt-auto inline-flex items-center gap-1.5 self-start text-sm font-bold text-accent hover:text-white transition-colors"
+        >
+          Виж всички
+          <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </Link>
+      </div>
     </div>
   )
 }
