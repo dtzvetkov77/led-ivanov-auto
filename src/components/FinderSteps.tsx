@@ -2,10 +2,10 @@ import Link from 'next/link'
 
 type Step = { label: string; value?: string; href?: string }
 
-// "1 Марка -> 2 Модел -> 3 Продукти" progress bar shared by the home finder and the /marki pages.
-export default function FinderSteps({ current, steps }: { current: 1 | 2 | 3; steps: [Step, Step, Step] }) {
+// "1 Марка -> 2 Модел -> 3 Генерация -> 4 Продукти" progress bar shared by the home finder and the /marki pages.
+export default function FinderSteps({ current, steps }: { current: number; steps: Step[] }) {
   return (
-    <ol className="flex items-start w-full max-w-2xl mx-auto" aria-label="Стъпки">
+    <ol className="flex items-start w-full max-w-3xl mx-auto" aria-label="Стъпки">
       {steps.map((s, i) => {
         const n = i + 1
         const done = n < current
@@ -21,8 +21,8 @@ export default function FinderSteps({ current, steps }: { current: 1 | 2 | 3; st
         )
         const text = (
           <span className="mt-2 text-center leading-tight">
-            <span className={`block text-[11px] md:text-xs uppercase tracking-[2px] font-bold ${active ? 'text-white' : 'text-muted'}`}>{s.label}</span>
-            {s.value && <span className="block text-xs md:text-sm font-bold text-accent mt-0.5 max-w-28 truncate">{s.value}</span>}
+            <span className={`block text-[10px] sm:text-[11px] md:text-xs uppercase tracking-[0.5px] sm:tracking-[2px] font-bold ${active ? 'text-white' : 'text-muted'}`}>{s.label}</span>
+            {s.value && <span className="block text-xs md:text-sm font-bold text-accent mt-0.5 max-w-20 md:max-w-32 truncate">{s.value}</span>}
           </span>
         )
         return (
@@ -30,7 +30,7 @@ export default function FinderSteps({ current, steps }: { current: 1 | 2 | 3; st
             {done && s.href
               ? <Link href={s.href} className="flex flex-col items-center flex-1 group">{circle}{text}</Link>
               : <div className="flex flex-col items-center flex-1">{circle}{text}</div>}
-            {n < 3 && <span className={`h-0.5 flex-1 mt-[18px] md:mt-5 -mx-6 md:-mx-10 rounded ${done ? 'bg-accent' : 'bg-border-2'}`} aria-hidden />}
+            {n < steps.length && <span className={`h-0.5 flex-1 mt-[18px] md:mt-5 -mx-5 md:-mx-10 rounded ${done ? 'bg-accent' : 'bg-border-2'}`} aria-hidden />}
           </li>
         )
       })}

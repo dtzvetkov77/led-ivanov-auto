@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import ModelPicker from '@/components/ModelPicker'
-import FinderSteps from '@/components/FinderSteps'
 import { JsonLd } from '@/components/JsonLd'
 import { brandLogo } from '@/lib/brands'
 import { getMake, getModels } from '@/lib/brand-data'
@@ -27,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MakePage({ params }: Props) {
   const make = await getMake((await params).make)
   if (!make) notFound()
-  const models = await getModels(make.id)
+  const models = await getModels(make.id, make.slug)
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 md:py-10">
@@ -40,30 +39,21 @@ export default async function MakePage({ params }: Props) {
         ],
       }} />
 
-      <div className="mb-8">
-        <FinderSteps current={2} steps={[
-          { label: 'Марка', value: make.name, href: '/#izberi-kola' },
-          { label: 'Модел' },
-          { label: 'Продукти' },
-        ]} />
-      </div>
-
-      <Link href="/#izberi-kola" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-white border border-border-2 rounded-full px-4 py-2 mb-5 transition-colors">
-        <span aria-hidden>&larr;</span> Смени марката
-      </Link>
-
-      <div className="flex items-center gap-4 mb-6">
-        <div className="bg-white rounded-xl p-2 shrink-0">
-          <img src={brandLogo(make.slug)} alt={make.name} width={64} height={64} className="w-14 h-14 md:w-16 md:h-16 object-contain" />
-        </div>
-        <div>
-          <h1 className="text-2xl md:text-4xl font-black leading-tight">LED крушки за {make.name}</h1>
-          <p className="text-muted text-base mt-1">Изберете модела на колата</p>
-        </div>
-      </div>
-
       {models.length > 0
-        ? <ModelPicker makeSlug={make.slug} makeName={make.name} models={models} />
+        ? <ModelPicker makeSlug={make.slug} makeName={make.name} models={models} header={<>
+            <Link href="/#izberi-kola" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-white border border-border-2 rounded-full px-4 py-2 mb-5 transition-colors">
+              <span aria-hidden>&larr;</span> Смени марката
+            </Link>
+
+            <div className="flex items-center gap-4 mb-6">
+              <div className="bg-white rounded-xl p-2 shrink-0">
+                <img src={brandLogo(make.slug)} alt={make.name} width={64} height={64} className="w-14 h-14 md:w-16 md:h-16 object-contain" />
+              </div>
+              <div>
+                <h1 className="text-2xl md:text-4xl font-black leading-tight">LED крушки за {make.name}</h1>
+                  </div>
+            </div>
+          </>} />
         : <p className="text-muted mb-4">Няма въведени модели за {make.name}.</p>}
 
       <div className="mt-8 flex flex-col sm:flex-row gap-3">

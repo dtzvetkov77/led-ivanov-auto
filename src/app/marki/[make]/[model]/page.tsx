@@ -5,7 +5,7 @@ import CategoryProductGrid from '@/components/CategoryProductGrid'
 import FinderSteps from '@/components/FinderSteps'
 import { JsonLd } from '@/components/JsonLd'
 import { createPublicClient } from '@/lib/supabase/server'
-import { brandLogo } from '@/lib/brands'
+import { brandLogo, modelSlug } from '@/lib/brands'
 import { getMake, getModels, getProductsWithChips } from '@/lib/brand-data'
 import { modelInfo } from '@/lib/modelInfo'
 
@@ -17,7 +17,7 @@ async function resolve(params: Props['params']) {
   const { make: makeSlug, model: slug } = await params
   const make = await getMake(makeSlug)
   if (!make) return null
-  const model = (await getModels(make.id)).find(m => m.slug === slug)
+  const model = (await getModels(make.id, makeSlug)).find(m => m.slug === slug)
   if (!model) return null
   return { make, model }
 }
@@ -44,7 +44,9 @@ export default async function ModelPage({ params }: Props) {
   const supabase = createPublicClient()
 
   // Products linked to this model; if none are linked yet, show everything for the make.
-  const { data: pm } = await supabase.from('product_models').select('product_id').eq('model_id', model.id)
+  // Catalogue-only generations (id 'virtual:…') have no links: they go straight to the make's range.
+  const { data: pm } = model.id.startsWith('virtual:') ? { data: [] }
+    : await supabase.from('product_models').select('product_id').eq('model_id', model.id)
   let ids = [...new Set((pm ?? []).map(x => x.product_id as string))]
   let fallback = false
   if (ids.length === 0) {
@@ -54,6 +56,7 @@ export default async function ModelPage({ params }: Props) {
   }
   const { products, chips } = await getProductsWithChips(ids)
   const full = `${make.name} ${model.name}`
+  const info = modelInfo(make.slug, model.name)
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 md:py-10">
@@ -68,9 +71,10 @@ export default async function ModelPage({ params }: Props) {
       }} />
 
       <div className="mb-8">
-        <FinderSteps current={3} steps={[
+        <FinderSteps current={4} steps={[
           { label: 'Марка', value: make.name, href: '/#izberi-kola' },
-          { label: 'Модел', value: model.name, href: `/marki/${make.slug}` },
+          { label: 'Модел', value: info.family, href: `/marki/${make.slug}` },
+          { label: 'Генерация', value: info.label.startsWith('Всички') ? 'Всички' : info.label, href: `/marki/${make.slug}#${modelSlug(info.family)}` },
           { label: 'Продукти' },
         ]} />
       </div>

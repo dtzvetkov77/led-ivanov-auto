@@ -4,6 +4,7 @@ import type { Product } from '@/lib/types'
 import type { Chip } from '@/components/CategoryProductGrid'
 import type { ModelItem } from '@/components/ModelGroups'
 import { modelSlug, sortModels, type Make } from '@/lib/brands'
+import { catalogModels } from '@/lib/modelInfo'
 
 const CARD_FIELDS = 'id,name,slug,price,sale_price,images,stock_quantity,attributes,variations'
 
@@ -12,12 +13,16 @@ export const getMake = cache(async (slug: string): Promise<Make | null> => {
   return data
 })
 
-// select('*') so pages keep working before migration 021 (image_url) has run.
-export const getModels = cache(async (makeId: string): Promise<ModelItem[]> => {
-  const { data } = await createPublicClient().from('models').select('*').eq('make_id', makeId)
+// DB models of a make, plus the catalogue generations (lib/modelInfo) the DB does not list yet.
+// Catalogue-only entries get id 'virtual:<slug>': they have no product links of their own.
+export const getModels = cache(async (makeId: string, makeSlug: string): Promise<ModelItem[]> => {
+  const { data } = await createPublicClient().from('models').select('id, name').eq('make_id', makeId)
+  const db = (data ?? []) as { id: string; name: string }[]
+  const known = new Set(db.map(m => m.name))
+  const all = [...db, ...catalogModels(makeSlug).filter(n => !known.has(n)).map(name => ({ id: `virtual:${modelSlug(name)}`, name }))]
   const seen = new Set<string>()
-  return sortModels((data ?? []) as { id: string; name: string; image_url?: string | null }[])
-    .map(m => ({ id: m.id, name: m.name, slug: modelSlug(m.name), image_url: m.image_url ?? null }))
+  return sortModels(all)
+    .map(m => ({ id: m.id, name: m.name, slug: modelSlug(m.name) }))
     .filter(m => m.slug && !seen.has(m.slug) && seen.add(m.slug))
 })
 

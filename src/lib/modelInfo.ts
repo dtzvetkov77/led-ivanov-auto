@@ -981,15 +981,307 @@ XC70|||2000-2016
 XC90|||2002-`,
 }
 
+// Generations the shop's DB does not list yet. Same line format as RAW; a line here overrides a
+// RAW line of the same name (that is how a flat model such as Focus becomes a family).
+// getModels() adds these names to the picker as catalogue models (no own products: they show the make's range).
+const EXTRA: Record<string, string> = {
+  audi: `
+A1 GB|A1|GB|2018-
+A3 8Y|A3|8Y|2020-
+A4 B4|A4|B4 (80)|1991-1995
+A5 8T|A5|8T|2007-2016
+A5 F5|A5|F5|2016-2024
+A6 C8|A6|C8|2018-
+A7 4G|A7|4G|2010-2018
+A7 4K|A7|4K|2018-
+A8 D5|A8|D5|2017-
+Q2|||2016-
+Q3|Q3|Всички Q3|2011-
+Q3 8U|Q3|8U|2011-2018
+Q3 F3|Q3|F3|2018-
+Q5 FY|Q5|FY|2017-
+Q8|||2018-
+e-tron|||2018-
+TT 8J|TT|8J|2006-2014`,
+  bmw: `
+F40|Серия 1|F40 (5 врати)|2019-
+F44|Серия 2|F44 (Gran Coupe)|2019-
+F46|Серия 2|F46 (Gran Tourer)|2015-2022
+G42|Серия 2|G42 (купе)|2021-
+U06|Серия 2|U06 (Active Tourer)|2021-
+E21|Серия 3|E21|1975-1983
+G20|Серия 3|G20 (седан)|2019-
+G21|Серия 3|G21 (комби)|2019-
+G22|Серия 4|G22 (купе)|2020-
+G23|Серия 4|G23 (кабрио)|2021-
+G26|Серия 4|G26 (Gran Coupe)|2021-
+E12|Серия 5|E12|1972-1981
+E28|Серия 5|E28|1981-1988
+G30|Серия 5|G30 (седан)|2017-2023
+G31|Серия 5|G31 (комби)|2017-2024
+G60|Серия 5|G60 (седан)|2023-
+E24|Серия 6|E24|1976-1989
+G32|Серия 6|G32 (GT)|2017-2023
+E23|Серия 7|E23|1977-1986
+E32|Серия 7|E32|1986-1994
+E38|Серия 7|E38|1994-2001
+G11|Серия 7|G11|2015-2022
+G12|Серия 7|G12 (дълга база)|2015-2022
+G70|Серия 7|G70|2022-
+E31|Серия 8|E31|1989-1999
+G14|Серия 8|G14 (кабрио)|2018-
+G15|Серия 8|G15 (купе)|2018-
+G16|Серия 8|G16 (Gran Coupe)|2019-
+F48|X1|F48|2015-2022
+U11|X1|U11|2022-
+F39|X2|F39|2018-2023
+U10|X2|U10|2023-
+G01|X3|G01|2017-2024
+G45|X3|G45|2024-
+G02|X4|G02|2018-
+G05|X5|G05|2018-
+G06|X6|G06|2019-
+G07|X7|G07|2019-
+G29|Z|G29 (Z4)|2018-
+E46 M3|M модели|E46 (M3)|2000-2006
+E92 M3|M модели|E92 (M3)|2007-2013
+G80|M модели|G80 (M3)|2020-
+G82|M модели|G82 (M4)|2020-
+F90|M модели|F90 (M5)|2017-2024
+i4|||2021-
+iX|||2021-`,
+  ford: `
+Fiesta|Fiesta|Всички Fiesta|1976-2023
+Fiesta Mk4|Fiesta|Fiesta Mk4|1995-2002
+Fiesta Mk5|Fiesta|Fiesta Mk5|2002-2008
+Fiesta Mk6|Fiesta|Fiesta Mk6|2008-2017
+Fiesta Mk7|Fiesta|Fiesta Mk7|2017-2023
+Focus|Focus|Всички Focus|1998-
+Focus Mk1|Focus|Focus Mk1|1998-2004
+Focus Mk2|Focus|Focus Mk2|2004-2011
+Focus Mk3|Focus|Focus Mk3|2011-2018
+Focus Mk4|Focus|Focus Mk4|2018-
+Mondeo|Mondeo|Всички Mondeo|1993-2022
+Mondeo Mk1|Mondeo|Mondeo Mk1|1993-1996
+Mondeo Mk2|Mondeo|Mondeo Mk2|1996-2000
+Mondeo Mk3|Mondeo|Mondeo Mk3|2000-2007
+Mondeo Mk4|Mondeo|Mondeo Mk4|2007-2014
+Mondeo Mk5|Mondeo|Mondeo Mk5|2014-2022
+Kuga|Kuga|Всички Kuga|2008-
+Kuga Mk1|Kuga|Kuga Mk1|2008-2012
+Kuga Mk2|Kuga|Kuga Mk2|2012-2019
+Kuga Mk3|Kuga|Kuga Mk3|2019-
+C-Max|C-Max|Всички C-Max|2003-2019
+C-Max Mk1|C-Max|C-Max Mk1|2003-2010
+C-Max Mk2|C-Max|C-Max Mk2|2010-2019
+S-Max|S-Max|Всички S-Max|2006-2023
+S-Max Mk1|S-Max|S-Max Mk1|2006-2015
+S-Max Mk2|S-Max|S-Max Mk2|2015-2023
+Galaxy|Galaxy|Всички Galaxy|1995-2023
+Galaxy Mk1|Galaxy|Galaxy Mk1|1995-2006
+Galaxy Mk2|Galaxy|Galaxy Mk2|2006-2015
+Galaxy Mk3|Galaxy|Galaxy Mk3|2015-2023
+Ka|||1996-2016
+EcoSport|||2012-2022
+Transit Mk6|Transit / Tourneo|Transit Mk6|2000-2006
+Transit Mk7|Transit / Tourneo|Transit Mk7|2006-2014
+Transit Mk8|Transit / Tourneo|Transit Mk8|2014-
+Transit Custom|Transit / Tourneo|Transit Custom|2012-`,
+  mercedes: `
+W168|A класа|W168|1997-2004
+W169|A класа|W169|2004-2012
+W245|B класа|W245|2005-2011
+W247|B класа|W247|2018-
+C118|CLA|C118 (купе)|2019-
+X118|CLA|X118 (Shooting Brake)|2019-
+C257|CLS|C257|2018-
+W214|E класа|W214|2023-
+W460|G класа|W460|1979-1991
+W465|G класа|W465|2018-
+X166|GL / GLS|X166 (GL)|2012-2019
+X167|GL / GLS|X167 (GLS)|2019-
+H247|GLA|H247|2020-
+X254|GLC|X254|2022-
+C253|GLC|C253 (купе)|2016-2023
+W167|ML / GLE|W167|2019-
+C292|ML / GLE|C292 (GLE купе)|2015-2019
+W126|S класа|W126|1979-1991
+W140|S класа|W140|1991-1998
+R129|SL|R129|1989-2001
+R232|SL|R232|2021-
+W638|V класа / Vito|W638 (Vito)|1996-2003
+Sprinter|Sprinter|Всички Sprinter|1995-
+Sprinter W901|Sprinter|W901-905|1995-2006
+Sprinter W906|Sprinter|W906|2006-2018
+Sprinter W907|Sprinter|W907|2018-
+Citan|||2012-
+X Class|||2017-2020`,
+  opel: `
+Astra K|Astra|Astra K|2015-2021
+Astra L|Astra|Astra L|2021-
+Corsa A|Corsa|Corsa A|1982-1993
+Corsa E|Corsa|Corsa E|2014-2019
+Corsa F|Corsa|Corsa F|2019-
+Insignia|Insignia|Всички Insignia|2008-
+Insignia A|Insignia|Insignia A|2008-2017
+Insignia B|Insignia|Insignia B|2017-
+Vectra A|Vectra|Vectra A|1988-1995
+Zafira C|Zafira|Zafira C (Tourer)|2011-2019
+Mokka|||2012-
+Crossland|||2017-
+Grandland|||2017-
+Combo|||1994-
+Vivaro|||2001-
+Movano|||1998-
+Antara|||2006-2015
+Agila|||2000-2014
+Calibra|||1989-1997
+Kadett|||1962-1991`,
+  renault: `
+Clio|Clio|Всички Clio|1990-
+Clio 1|Clio|Clio 1|1990-1998
+Clio 2|Clio|Clio 2|1998-2012
+Clio 3|Clio|Clio 3|2005-2014
+Clio 4|Clio|Clio 4|2012-2019
+Clio 5|Clio|Clio 5|2019-
+Megane|Megane|Всички Megane|1995-
+Megane 1|Megane|Megane 1|1995-2002
+Megane 2|Megane|Megane 2|2002-2009
+Megane 3|Megane|Megane 3|2008-2016
+Megane 4|Megane|Megane 4|2016-
+Laguna|Laguna|Всички Laguna|1993-2015
+Laguna 1|Laguna|Laguna 1|1993-2001
+Laguna 2|Laguna|Laguna 2|2001-2007
+Laguna 3|Laguna|Laguna 3|2007-2015
+Scenic|Scenic|Всички Scenic|1996-
+Scenic 1|Scenic|Scenic 1|1996-2003
+Scenic 2|Scenic|Scenic 2|2003-2009
+Scenic 3|Scenic|Scenic 3|2009-2016
+Scenic 4|Scenic|Scenic 4|2016-2022
+Grand Scenic|Scenic|Grand Scenic|2004-2022
+Espace|Espace|Всички Espace|1984-
+Grand Espace|Espace|Grand Espace|1998-2014
+Modus|Modus|Modus|2004-2012
+Grand Modus|Modus|Grand Modus|2008-2012
+Kangoo|Kangoo|Всички Kangoo|1997-
+Kangoo 1|Kangoo|Kangoo 1|1997-2008
+Kangoo 2|Kangoo|Kangoo 2|2008-2021
+Kangoo 3|Kangoo|Kangoo 3|2021-
+Trafic|Trafic|Всички Trafic|1980-
+Trafic 2|Trafic|Trafic 2|2001-2014
+Trafic 3|Trafic|Trafic 3|2014-
+Master|Master|Всички Master|1980-
+Master 2|Master|Master 2|1997-2010
+Master 3|Master|Master 3|2010-`,
+  skoda: `
+Octavia|Octavia|Всички Octavia|1996-
+Octavia 1|Octavia|Octavia 1 (1U)|1996-2010
+Octavia 2|Octavia|Octavia 2 (1Z)|2004-2013
+Octavia 3|Octavia|Octavia 3 (5E)|2012-2020
+Octavia 4|Octavia|Octavia 4 (NX)|2019-
+Fabia|Fabia|Всички Fabia|1999-
+Fabia 1|Fabia|Fabia 1 (6Y)|1999-2007
+Fabia 2|Fabia|Fabia 2 (5J)|2007-2014
+Fabia 3|Fabia|Fabia 3 (NJ)|2014-2021
+Fabia 4|Fabia|Fabia 4 (PJ)|2021-
+Superb|Superb|Всички Superb|2001-
+Superb 1|Superb|Superb 1 (3U)|2001-2008
+Superb 2|Superb|Superb 2 (3T)|2008-2015
+Superb 3|Superb|Superb 3 (3V)|2015-2024
+Superb 4|Superb|Superb 4|2024-
+Rapid|||2012-2019
+Kodiaq|||2016-
+Karoq|||2017-`,
+  toyota: `
+Corolla|Corolla|Всички Corolla|1966-
+Corolla E11|Corolla|E11|1997-2002
+Corolla E12|Corolla|E12|2000-2007
+Corolla E15|Corolla|E15|2006-2013
+Corolla E17|Corolla|E17|2013-2019
+Corolla E21|Corolla|E21|2018-
+Corolla Verso|Corolla|Corolla Verso|2001-2009
+Rav4|RAV4|Всички RAV4|1994-
+RAV4 XA10|RAV4|XA10|1994-2000
+RAV4 XA20|RAV4|XA20|2000-2005
+RAV4 XA30|RAV4|XA30|2005-2012
+RAV4 XA40|RAV4|XA40|2012-2018
+RAV4 XA50|RAV4|XA50|2018-
+Yaris|Yaris|Всички Yaris|1999-
+Yaris XP10|Yaris|XP10|1999-2005
+Yaris XP90|Yaris|XP90|2005-2011
+Yaris XP130|Yaris|XP130|2011-2020
+Yaris XP210|Yaris|XP210|2020-
+Auris|Auris|Всички Auris|2006-2018
+Auris E15|Auris|E15|2006-2012
+Auris E18|Auris|E18|2012-2018
+Avensis|Avensis|Всички Avensis|1997-2018
+Avensis T22|Avensis|T22|1997-2003
+Avensis T25|Avensis|T25|2003-2009
+Avensis T27|Avensis|T27|2008-2018
+Land Cruiser|Land Cruiser|Всички Land Cruiser|1951-
+Land Cruiser 90|Land Cruiser|J90 (Prado)|1996-2002
+Land Cruiser 100|Land Cruiser|J100|1998-2007
+Land Cruiser 120|Land Cruiser|J120 (Prado)|2002-2009
+Land Cruiser 150|Land Cruiser|J150 (Prado)|2009-2023
+Land Cruiser 200|Land Cruiser|J200|2007-2021
+Land Cruiser 300|Land Cruiser|J300|2021-
+Camry|Camry|Всички Camry|1982-
+Camry XV40|Camry|XV40|2006-2011
+Camry XV50|Camry|XV50|2011-2017
+Camry XV70|Camry|XV70|2017-
+Camry Solara|Camry|Camry Solara|1998-2008
+Prius|Prius|Всички Prius|1997-
+Prius C|Prius|Prius C|2011-2020
+Hilux|Hilux|Всички Hilux|1968-
+Hilux AN10|Hilux|AN10/AN20|2004-2015
+Hilux AN120|Hilux|AN120|2015-`,
+  volkswagen: `
+Golf 1|Golf|Golf 1 (Mk1)|1974-1983
+Golf 2|Golf|Golf 2 (Mk2)|1983-1992
+Golf 8|Golf|Golf 8 (Mk8)|2019-
+Passat B3|Passat|B3|1988-1993
+Passat B4|Passat|B4|1993-1996
+Passat B9|Passat|B9|2023-
+Touareg 7P|Touareg|7P|2010-2018
+Touareg CR|Touareg|CR|2018-
+Polo|Polo|Всички Polo|1975-
+Polo 6N|Polo|Polo 6N|1994-2001
+Polo 9N|Polo|Polo 9N|2001-2009
+Polo 6R|Polo|Polo 6R / 6C|2009-2017
+Polo AW|Polo|Polo AW|2017-
+Tiguan|Tiguan|Всички Tiguan|2007-
+Tiguan 5N|Tiguan|Tiguan 5N|2007-2016
+Tiguan AD|Tiguan|Tiguan AD|2016-2024
+Touran|Touran|Всички Touran|2003-
+Touran 1T|Touran|Touran 1T|2003-2015
+Touran 5T|Touran|Touran 5T|2015-
+Caddy|Caddy|Всички Caddy|1979-
+Caddy 3|Caddy|Caddy 3 (2K)|2003-2020
+Caddy 5|Caddy|Caddy 5 (SB)|2020-
+Transporter T4|Transporter|T4|1990-2003
+Transporter T5|Transporter|T5|2003-2015
+Transporter T6|Transporter|T6 / T6.1|2015-
+Sharan|Sharan|Всички Sharan|1995-2022
+Sharan 7M|Sharan|Sharan 7M|1995-2010
+Sharan 7N|Sharan|Sharan 7N|2010-2022
+Jetta 5|Jetta|Jetta 5|2005-2010
+Jetta 6|Jetta|Jetta 6|2010-2018
+Jetta|Jetta|Всички Jetta|1979-
+Transporter|Transporter|Всички Transporter|1950-
+Up|||2011-2023
+ID.3|||2019-
+ID.4|||2020-`,
+}
+
 export type ModelInfo = { family: string; label: string; years: string }
 
 let parsed: Record<string, Record<string, ModelInfo>> | null = null
 function table() {
   if (parsed) return parsed
   parsed = {}
-  for (const [make, block] of Object.entries(RAW)) {
+  for (const make of new Set([...Object.keys(RAW), ...Object.keys(EXTRA)])) {
     const m: Record<string, ModelInfo> = {}
-    for (const line of block.split('\n')) {
+    for (const line of `${RAW[make] ?? ''}\n${EXTRA[make] ?? ''}`.split('\n')) {
       if (!line.trim()) continue
       const [name, family, label, years] = line.split('|')
       m[name] = { family: family || name, label: label || name, years: fmtYears(years ?? '') }
@@ -1007,4 +1299,9 @@ function fmtYears(y: string) {
 
 export function modelInfo(makeSlug: string, name: string): ModelInfo {
   return table()[makeSlug]?.[name] ?? { family: name, label: name, years: '' }
+}
+
+// Every model name the catalogue knows for a make (RAW and EXTRA), for the model picker.
+export function catalogModels(makeSlug: string): string[] {
+  return Object.keys(table()[makeSlug] ?? {})
 }
